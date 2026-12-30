@@ -4,7 +4,7 @@ Proyekto ng mga Mag-Aaral ng Xavier School Nuvali | Bahagi ng Life Project 12
 
 Hindi mo alam kung saan magsisimula? Okay lang 'yan. Iskolar is a crash course and personal tracker for college and scholarship applications, made by students for the next batch of Grade 12 students.
 
-**[Tayo na!](https://the-kalinaw.github.io/Iskolar/)**
+**[Tayo na!](https://iskolar.andreijeffersonarre.workers.dev)**
 
 ![Iskolar welcome page. It asks, Handa ka na bang maging iskolar? Below it is a button that says Tayo na.](https://raw.githubusercontent.com/the-kalinaw/the-kalinaw/main/assets/iskolar.jpg)
 
@@ -22,10 +22,10 @@ Always check the details on each school's or scholarship's official website, bec
 
 ## Built with
 
-React, TypeScript, and Vite. The source code is on the [dev branch](https://github.com/the-kalinaw/Iskolar/tree/dev). To run it on your computer:
+React, TypeScript, and Vite. The source code is on the main branch. To run it on your computer:
 
 ```bash
-git clone -b dev https://github.com/the-kalinaw/Iskolar.git
+git clone https://github.com/the-kalinaw/Iskolar.git
 cd Iskolar
 npm install
 npm run dev
