@@ -10,6 +10,8 @@ export default defineConfig({
   define: {
     'process.env.API_KEY': JSON.stringify(process.env.API_KEY),
   },
+  // Two pages: the site, and the admin page at /admin.
+  build: { rollupOptions: { input: ['index.html', 'admin.html'] } },
   server: {
     port: 3000,
   },

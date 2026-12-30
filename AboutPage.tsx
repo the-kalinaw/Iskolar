@@ -3,15 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Send, CheckCircle2, User, Code, Heart, RefreshCw, AlertCircle } from 'lucide-react';
 import emailjs from '@emailjs/browser';
-
-const TEAM_MEMBERS = [
-  { name: "Syacinth Ehra C. Caranay", email: "sccaranay25@xsn.edu.ph", role: "Group Member" },
-  { name: "Anne Raven O. Enriquez", email: "aroenriquez25@xsn.edu.ph", role: "Group Member" },
-  { name: "Kristine Grace S. Manrique", email: "kgsmanrique25@xsn.edu.ph", role: "Group Member" },
-  { name: "Michaela G. Gonzales", email: "mggonzales25@xsn.edu.ph", role: "Group Member" }
-];
-
-const DEVELOPER = { name: "Andrei Jefferson G. Arre", email: "andreijeffersonarre@gmail.com", role: "Website Co-Developer" };
+import { content } from './content';
 
 export default function AboutPage() {
   const [formState, setFormState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
@@ -61,7 +53,10 @@ export default function AboutPage() {
     }
   };
 
-  const recipientEmails = TEAM_MEMBERS.map(m => m.email).join(',');
+  const team = content.member.filter((member) => !member.developer);
+  const developers = content.member.filter((member) => member.developer);
+  // The contact form sends to everyone on the Team list, the developer too.
+  const recipientEmails = content.member.map((member) => member.email).join(',');
 
   return (
     <div className="space-y-12">
@@ -87,7 +82,7 @@ export default function AboutPage() {
            </div>
            
            <div className="grid gap-4">
-             {TEAM_MEMBERS.map((member, i) => (
+             {team.map((member, i) => (
                <div key={i} className="brutal-card p-4 hover:bg-zinc-50 group flex items-center gap-4">
                  <div className="w-10 h-10 bg-teal-400 border-2 border-zinc-900 flex items-center justify-center font-black text-zinc-900 shadow-[2px_2px_0_0_#18181b]">
                     {member.name.charAt(0)}
@@ -105,16 +100,18 @@ export default function AboutPage() {
               <h3 className="font-black text-2xl text-zinc-900 uppercase tracking-tighter">Development</h3>
            </div>
 
-           <div className="brutal-card p-4 hover:bg-purple-50 group flex items-center gap-4 border-purple-900">
-             <div className="w-10 h-10 bg-purple-400 border-2 border-purple-900 flex items-center justify-center font-black text-white shadow-[2px_2px_0_0_#18181b]">
-                {DEVELOPER.name.charAt(0)}
+           {developers.map((developer, i) => (
+             <div key={i} className="brutal-card p-4 hover:bg-purple-50 group flex items-center gap-4 border-purple-900">
+               <div className="w-10 h-10 bg-purple-400 border-2 border-purple-900 flex items-center justify-center font-black text-white shadow-[2px_2px_0_0_#18181b]">
+                  {developer.name.charAt(0)}
+               </div>
+               <div>
+                 <h4 className="font-black text-sm uppercase">{developer.name}</h4>
+                 <p className="text-xs font-bold text-purple-600 uppercase mb-0.5">{developer.role}</p>
+                 <a href={`mailto:${developer.email}`} className="text-xs font-mono text-zinc-500 hover:text-purple-600 hover:underline">{developer.email}</a>
+               </div>
              </div>
-             <div>
-               <h4 className="font-black text-sm uppercase">{DEVELOPER.name}</h4>
-               <p className="text-xs font-bold text-purple-600 uppercase mb-0.5">{DEVELOPER.role}</p>
-               <a href={`mailto:${DEVELOPER.email}`} className="text-xs font-mono text-zinc-500 hover:text-purple-600 hover:underline">{DEVELOPER.email}</a>
-             </div>
-           </div>
+           ))}
         </div>
 
         {/* Contact Form */}

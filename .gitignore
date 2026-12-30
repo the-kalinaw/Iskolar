@@ -1,3 +1,5 @@
 dist
 node_modules
 ISKOLAR Video.mov
+.wrangler
+import.sql

@@ -26,13 +26,8 @@ import {
   UserProfile,
   CourseCategory
 } from './types';
-import { 
-  GENERAL_QUALIFICATIONS,
-  REQUIREMENTS_GUIDE,
-  APPLICATION_STEPS,
-  ONBOARDING_QUESTIONS,
-  DICTIONARY_TERMS
-} from './constants';
+import { ONBOARDING_QUESTIONS } from './constants';
+import { content, linkTo } from './content';
 
 import HomePage from './HomePage';
 import UniversitiesPage from './UniversitiesPage';
@@ -90,13 +85,13 @@ const Tooltip: React.FC<{ term: string, definition: string, children: React.Reac
 // Optimized single-pass Glossary parser
 export const GlossaryText: React.FC<{ text: string }> = ({ text }) => {
   const parsedContent = useMemo(() => {
-    if (!text) return text;
+    if (!text || content.term.length === 0) return text;
     
     // Create a map for quick lookup
-    const termMap = new Map(DICTIONARY_TERMS.map(t => [t.term.toLowerCase(), t]));
+    const termMap = new Map(content.term.map(t => [t.term.toLowerCase(), t]));
     
     // Create combined regex: \b(Term1|Term2|...)\b
-    const escapedTerms = DICTIONARY_TERMS.map(t => t.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const escapedTerms = content.term.map(t => t.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const combinedRegex = new RegExp(`\\b(${escapedTerms.join('|')})\\b`, 'gi');
     
     const parts = text.split(combinedRegex);
@@ -113,7 +108,14 @@ export const GlossaryText: React.FC<{ text: string }> = ({ text }) => {
   return <>{parsedContent}</>;
 };
 
-const App: React.FC = () => {
+/** For the admin page's view of the site (admin/look.tsx), which picks the page, the profile and the pop-up from outside. */
+export interface Controls {
+  setView: (view: ViewState) => void;
+  setProfile: (profile: UserProfile) => void;
+  setDetailItem: (item: { kind: 'university'|'scholarship', data: any } | null) => void;
+}
+
+const App: React.FC<{ onReady?: (controls: Controls) => void }> = ({ onReady }) => {
   const [view, setView] = useState<ViewState>('onboarding');
   const [profile, setProfile] = useState<UserProfile>({ preferredCourses: [] });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -144,12 +146,13 @@ const App: React.FC = () => {
   };
 
   const [detailItem, setDetailItem] = useState<{ kind: 'university'|'scholarship', data: any } | null>(null);
+  useEffect(() => onReady?.({ setView, setProfile, setDetailItem }), []);
 
   const DetailModal: React.FC<{item: { kind: 'university'|'scholarship', data: any }}>= ({ item }) => {
     if (!item) return null as any;
     const { kind, data } = item;
     const requirements = data.requirements || [];
-    const steps = data.steps || APPLICATION_STEPS.slice(0, 5);
+    const steps = data.steps || content.step.slice(0, 5).map((step) => step.text);
     const isUni = kind === 'university';
 
     return (
@@ -325,7 +328,7 @@ const App: React.FC = () => {
               <div className="md:w-1/2 w-full">
                 <div className="aspect-video bg-zinc-100 border-[4px] border-zinc-900 overflow-hidden shadow-[8px_8px_0_0_#18181b]">
                    <iframe 
-                    src="https://drive.google.com/file/d/1xc_VlCYtp1t-L8KuylP_SH9OOOeX9fHV/preview"
+                    src={linkTo('welcome_video')}
                     width="100%" height="100%"
                     className="w-full h-full"
                   ></iframe>
@@ -517,10 +520,10 @@ const App: React.FC = () => {
                     <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight">General Qualifications</h3>
                   </div>
                   <div className="grid md:grid-cols-2 gap-6">
-                    {GENERAL_QUALIFICATIONS.map((qual, i) => (
+                    {content.qualification.map((qual, i) => (
                       <div key={i} className="flex gap-4 items-start">
                         <div className="w-4 h-4 bg-zinc-900 mt-1.5 flex-shrink-0"></div>
-                        <div className="font-bold text-zinc-700 leading-snug"><GlossaryText text={qual} /></div>
+                        <div className="font-bold text-zinc-700 leading-snug"><GlossaryText text={qual.text} /></div>
                       </div>
                     ))}
                   </div>
@@ -534,45 +537,16 @@ const App: React.FC = () => {
                   </div>
                   
                   <div className="grid md:grid-cols-3 gap-6">
-                    {/* Barangay */}
-                    <div className="bg-white p-6 rounded-xl border-2 border-zinc-900 shadow-[6px_6px_0_0_#18181b]">
-                      <h4 className="font-black text-xl uppercase mb-4 text-zinc-900 border-b-2 border-zinc-100 pb-2">Barangay Indigency</h4>
-                      <ol className="space-y-3 text-sm font-bold text-zinc-500 list-decimal list-inside">
-                        {REQUIREMENTS_GUIDE.barangay.steps.map((step, i) => (
-                          <li key={i} className="leading-relaxed"><span className="text-zinc-700">{step}</span></li>
-                        ))}
-                      </ol>
-                    </div>
-
-                    {/* PSA (SM) */}
-                    <div className="bg-white p-6 rounded-xl border-2 border-zinc-900 shadow-[6px_6px_0_0_#18181b]">
-                      <h4 className="font-black text-xl uppercase mb-4 text-zinc-900 border-b-2 border-zinc-100 pb-2">PSA (SM Calamba)</h4>
-                      <ol className="space-y-3 text-sm font-bold text-zinc-500 list-decimal list-inside">
-                        {REQUIREMENTS_GUIDE.Calamba.steps.map((step, i) => (
-                          <li key={i} className="leading-relaxed"><span className="text-zinc-700">{step}</span></li>
-                        ))}
-                      </ol>
-                    </div>
-
-                    {/* PSA (City Hall) */}
-                    <div className="bg-white p-6 rounded-xl border-2 border-zinc-900 shadow-[6px_6px_0_0_#18181b]">
-                      <h4 className="font-black text-xl uppercase mb-4 text-zinc-900 border-b-2 border-zinc-100 pb-2">PSA (City Hall)</h4>
-                      <ol className="space-y-3 text-sm font-bold text-zinc-500 list-decimal list-inside">
-                        {REQUIREMENTS_GUIDE.cityHall.steps.map((step, i) => (
-                          <li key={i} className="leading-relaxed"><span className="text-zinc-700">{step}</span></li>
-                        ))}
-                      </ol>
-                    </div>
-
-                    {/* School */}
-                    <div className="bg-white p-6 rounded-xl border-2 border-zinc-900 shadow-[6px_6px_0_0_#18181b]">
-                      <h4 className="font-black text-xl uppercase mb-4 text-zinc-900 border-b-2 border-zinc-100 pb-2">Paaralan (School Records)</h4>
-                      <ol className="space-y-3 text-sm font-bold text-zinc-500 list-decimal list-inside">
-                        {REQUIREMENTS_GUIDE.school.steps.map((step, i) => (
-                          <li key={i} className="leading-relaxed"><span className="text-zinc-700">{step}</span></li>
-                        ))}
-                      </ol>
-                    </div>
+                    {content.guide.map((guide, g) => (
+                      <div key={g} className="bg-white p-6 rounded-xl border-2 border-zinc-900 shadow-[6px_6px_0_0_#18181b]">
+                        <h4 className="font-black text-xl uppercase mb-4 text-zinc-900 border-b-2 border-zinc-100 pb-2">{guide.title}</h4>
+                        <ol className="space-y-3 text-sm font-bold text-zinc-500 list-decimal list-inside">
+                          {guide.steps.map((step, i) => (
+                            <li key={i} className="leading-relaxed"><span className="text-zinc-700">{step}</span></li>
+                          ))}
+                        </ol>
+                      </div>
+                    ))}
                   </div>
                </div>
 
@@ -583,11 +557,11 @@ const App: React.FC = () => {
                     <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight">Step-by-Step Guide</h3>
                  </div>
                  <div className="bg-teal-50 border-2 border-teal-200 rounded-xl p-2 md:p-4">
-                   {APPLICATION_STEPS.map((step, i) => (
+                   {content.step.map((step, i) => (
                      <div key={i} className="flex gap-4 p-4 md:p-5 border-b border-teal-200 last:border-0 items-center hover:bg-white transition-colors rounded-lg">
                         <span className="text-3xl font-black text-teal-200 flex-shrink-0 w-12 text-center">{(i + 1).toString().padStart(2, '0')}</span>
                         <div className="text-base md:text-lg font-bold text-zinc-800 leading-snug">
-                          <GlossaryText text={step} />
+                          <GlossaryText text={step.text} />
                         </div>
                      </div>
                    ))}

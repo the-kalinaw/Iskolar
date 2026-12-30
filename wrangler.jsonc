@@ -1,0 +1,26 @@
+{
+	"name": "iskolar",
+	"account_id": "910bc1d73fd8c11103148b7620ef9597",
+	"main": "worker/index.ts",
+	"workers_dev": true,
+	"preview_urls": false,
+	"compatibility_date": "2026-10-06",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/api/*"]
+	},
+	// The schools, scholarships and every other list.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "iskolar",
+			"database_id": "32644e49-3df6-49da-92d5-2a8e1fe13e60",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Keeps the values AJ types in the dashboard when the site is deployed again.
+	"keep_vars": true,
+	"observability": { "logs": { "enabled": true } }
+}

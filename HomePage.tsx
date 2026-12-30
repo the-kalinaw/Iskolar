@@ -15,23 +15,23 @@ import {
   Search
 } from 'lucide-react';
 import { UserProfile, ViewState } from './types';
-import { ACTION_TEMPLATES, UNIVERSITIES, SCHOLARSHIPS } from './constants';
+import { content, tipsFor } from './content';
 import { GlossaryText } from './App';
 
 export default function HomePage({ profile, setView, setDetailItem }: { profile: UserProfile, setView: (v: ViewState) => void, setDetailItem: (d: any) => void }) {
   const selectedTracks = profile.preferredCourses || [];
   const userName = profile.name ? profile.name.split(' ')[0] : 'Iskolar'; // Get first name only for friendliness
   
-  const tailoredUnis = useMemo(() => UNIVERSITIES.filter(u => 
+  const tailoredUnis = useMemo(() => content.school.filter(u => 
     selectedTracks.length === 0 || u.categories.some(cat => selectedTracks.includes(cat))
   ).slice(0, 4), [selectedTracks]);
 
   // Logic to determine the "Phase" of the student
   const actionPlan = useMemo(() => {
-    const plan: string[] = [...ACTION_TEMPLATES.default];
-    if (profile.gradesIndicator === '95-100' || profile.gradesIndicator === '90-94') plan.unshift(...ACTION_TEMPLATES.high_achiever);
-    if (profile.examReady === false) plan.unshift(...ACTION_TEMPLATES.exam_not_ready);
-    if (profile.gradesIndicator === 'Below 80') plan.unshift(...ACTION_TEMPLATES.low_grade);
+    const plan: string[] = [...tipsFor('default')];
+    if (profile.gradesIndicator === '95-100' || profile.gradesIndicator === '90-94') plan.unshift(...tipsFor('high_achiever'));
+    if (profile.examReady === false) plan.unshift(...tipsFor('exam_not_ready'));
+    if (profile.gradesIndicator === 'Below 80') plan.unshift(...tipsFor('low_grade'));
     return Array.from(new Set(plan)).slice(0, 5); // Limit to 5 items to avoid overwhelm
   }, [profile]);
 
@@ -246,7 +246,7 @@ export default function HomePage({ profile, setView, setDetailItem }: { profile:
         </div>
 
         <div className="grid gap-4 max-w-3xl mx-auto">
-          {FAQS.map((faq, i) => (
+          {content.faq.map((faq, i) => (
             <FAQItem key={i} question={faq.question} answer={faq.answer} />
           ))}
         </div>
@@ -289,34 +289,3 @@ const FAQItem = ({ question, answer }: { question: string, answer: string }) => 
     </div>
   );
 };
-
-const FAQS = [
-  {
-    question: "Pwede po bang mag-apply sa scholarship kapag nakapag-apply na sa iba?",
-    answer: "Maaari kang mag-apply sa maraming scholarship (halimbawa: CHED at DOST) habang naghihintay ng resulta dahil nasa application process pa lamang ito. Halimbawa, maaari kang mag-apply sa DOST at CHED; ngunit kung ikaw ay makapasa sa parehong scholarship, isa lamang ang maaari mong tanggapin. Karaniwang hindi pinapayagan ang “double scholarship” o ang pagtanggap ng dalawang tulong-pinansyal nang sabay. Kailangan mong pumili ng isa kung pareho kang matatanggap."
-  },
-  {
-    question: "Paano maging exempted sa application fee sa college?",
-    answer: "Maaaring makakuha ng exemption sa college application fee sa pamamagitan ng pagpapakita ng patunay ng pinansyal na pangangailangan (tulad ng DSWD certification, ITR, o Certificate of Indigency), pagiging kabilang sa top 10% ng graduating class, o pag-apply sa mga unibersidad na nag-aalok ng libreng entrance exam para sa mga kwalipikadong mag-aaral."
-  },
-  {
-    question: "Paano malalaman kung nakapasa?",
-    answer: "Malalaman ang resulta ng aplikasyon sa mga unibersidad at scholarship sa pamamagitan ng opisyal na email, website ng unibersidad o ahensya, o application portal. Karaniwan silang nagpapadala ng “Notice of Admission” o “Notice of Award” sa mga nakapasa, kaya siguraduhing regular na tingnan ang inbox at spam folder ng ginamit na email address. Maaari ring makipag-ugnayan sa kanilang website, Facebook page, opisyal na email, o tawagan ang unibersidad o ahensya upang makumpirma ang resulta."
-  },
-  {
-    question: "Kailangan pa po ba magpa-medical kapag nag-apply? Libre po ba ito o may bayad?",
-    answer: "May ilang paaralan na nagre-require ng medical examination. Ang iba ay nag-aalok ng libreng medical, ngunit kadalasan ay may bayad ito at ang aplikante ang sasagot ng gastos. Karaniwang nag-aanunsyo ang mga paaralan sa kanilang opisyal na Facebook page o website kung may libreng medical examination."
-  },
-  {
-    question: "Pwede pa rin po ba mag-apply sa mga scholarship at unibersidad sa hinaharap kapag hindi ako nakapag-apply noong Grade 12 (GAP Year)?",
-    answer: "Oo, maaari ka pa ring mag-apply hangga’t hindi ka pa nakakapag-enroll o nakakatanggap ng scholarship mula sa naturang unibersidad o ahensya. Depende ito sa patakaran ng bawat institusyon."
-  },
-  {
-    question: "Mayroon po bang dagdag na requirements o steps kapag nag-GAP Year?",
-    answer: "Karaniwang pareho lamang ang mga requirements para sa mga nag-GAP Year. Gayunpaman, maaaring may karagdagang dokumento o paliwanag na hinihingi ang ilang unibersidad. Kadalasan, kinakailangan din na hindi ka pa nakapag-enroll o tumanggap ng scholarship sa parehong institusyon noon."
-  },
-  {
-    question: "Paano po gumagana ang “recon” kapag hindi nakapasa?",
-    answer: "Karaniwang nag-aanunsyo ang mga unibersidad kung paano isinasagawa ang reconsideration process. Madalas, kinakailangan ang pagsulat ng email sa unibersidad na naglalaman ng iyong kahilingan, dahilan, at ilang kinakailangang dokumento, kasama ang kursong nais mong kunin. Sa ilang pagkakataon, maaari rin itong gawin onsite para sa mas mabilis na proseso. Karaniwang binibigyang-prayoridad ang mga aplikanteng lokal o nakabase pa rin sa kanilang entrance exam score."
-  }
-];

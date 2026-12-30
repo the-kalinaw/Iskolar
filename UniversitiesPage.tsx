@@ -2,12 +2,13 @@
 import React from 'react';
 import { MapPin, Search, Filter, Sparkles, CreditCard } from 'lucide-react';
 import { UserProfile } from './types';
-import { UNIVERSITIES, COURSE_CATEGORIES } from './constants';
+import { COURSE_CATEGORIES } from './constants';
+import { content } from './content';
 
 export default function UniversitiesPage({ profile, setProfile, setDetailItem }: { profile: UserProfile, setProfile: (p:any)=>void, setDetailItem: (d:any)=>void }) {
   const [query, setQuery] = React.useState('');
   
-  const filteredUnis = UNIVERSITIES.filter(u => {
+  const filteredUnis = content.school.filter(u => {
     // Show if university matches ANY of the user's preferred tracks
     const matchCategory = profile.preferredCourses.length === 0 || 
                          u.categories.some(cat => profile.preferredCourses.includes(cat));

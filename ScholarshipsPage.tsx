@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { ExternalLink, Tag, Search, Filter } from 'lucide-react';
-import { SCHOLARSHIPS } from './constants';
+import { content } from './content';
 
 export default function ScholarshipsPage({ setDetailItem }: { setDetailItem: (d:any)=>void }) {
   const [query, setQuery] = React.useState('');
@@ -10,7 +10,7 @@ export default function ScholarshipsPage({ setDetailItem }: { setDetailItem: (d:
   const [showAllGov, setShowAllGov] = React.useState(false);
   const [showAllPrivate, setShowAllPrivate] = React.useState(false);
 
-  const filteredSchols = SCHOLARSHIPS.filter(s => {
+  const filteredSchols = content.scholarship.filter(s => {
     const matchQuery = s.title.toLowerCase().includes(query.toLowerCase()) || 
                        s.tags.some(t => t.toLowerCase().includes(query.toLowerCase()));
     const matchLevel = levelFilter === 'All' || s.level === levelFilter || s.level === 'Both';

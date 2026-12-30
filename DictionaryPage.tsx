@@ -1,14 +1,14 @@
 
 import React, { useState, useMemo } from 'react';
 import { Search, BookOpen, Tag, Info, HelpCircle } from 'lucide-react';
-import { DICTIONARY_TERMS } from './constants';
+import { content } from './content';
 import { motion } from 'framer-motion';
 
 export default function DictionaryPage() {
   const [query, setQuery] = useState('');
 
   const groupedTerms = useMemo(() => {
-    const filtered = DICTIONARY_TERMS.filter(t => 
+    const filtered = content.term.filter(t => 
       t.term.toLowerCase().includes(query.toLowerCase()) || 
       t.definition.toLowerCase().includes(query.toLowerCase()) ||
       t.tag?.toLowerCase().includes(query.toLowerCase())
